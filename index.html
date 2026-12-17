@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechShop — Інтернет-магазин</title>
+    <script>
+        try {
+            const theme = localStorage.getItem("techshop_theme");
+            if (theme === "dark") {
+                document.documentElement.classList.add("dark-theme");
+            }
+        } catch (error) {}
+    </script>
+    <style>
+        html.dark-theme body {
+            background-color: #121212;
+            color: #f1f3f5;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>TechShop</h1>
+        <div class="header-actions">
+            <button class="btn-theme theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Перемкнути тему">
+                <i data-lucide="moon" class="ui-icon theme-icon"></i>
+                <span class="theme-text">Темна тема</span>
+            </button>
+            <button class="cart btn-cart" id="openCartBtn" type="button">
+                <i data-lucide="shopping-cart" class="ui-icon"></i>
+                <span>Кошик:</span>
+                <span class="cart-counter">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <section class="promo-section" data-aos="fade-down">
+            <div class="section-header">
+                <h2>Хіти продажів та акції</h2>
+            </div>
+
+            <div class="swiper promo-swiper" id="promoSwiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide promo-card">
+                        <span class="promo-badge">-15%</span>
+                        <h3>Ноутбуки для навчання та розробки</h3>
+                        <p>Швидкі SSD, автономність до 12 годин та гарантія 24 місяці.</p>
+                        <button type="button" class="btn btn-primary promo-action-btn" data-product-id="2">Додати в кошик</button>
+                    </div>
+                    <div class="swiper-slide promo-card">
+                        <span class="promo-badge">ХІТ</span>
+                        <h3>Бездротові навушники ANC</h3>
+                        <p>Активне шумозаглушення та до 40 годин музики без підзарядки.</p>
+                        <button type="button" class="btn btn-primary promo-action-btn" data-product-id="3">Додати в кошик</button>
+                    </div>
+                    <div class="swiper-slide promo-card">
+                        <span class="promo-badge">NEW</span>
+                        <h3>Механічні клавіатури</h3>
+                        <p>Гаряча заміна перемикачів (Hot-Swap) та RGB-підсвічування.</p>
+                        <button type="button" class="btn btn-primary promo-action-btn" data-product-id="5">Додати в кошик</button>
+                    </div>
+                    <div class="swiper-slide promo-card">
+                        <span class="promo-badge">0%</span>
+                        <h3>Планшети та аксесуари без переплат</h3>
+                        <p>Оформлюйте замовлення онлайн за кілька кліків у "TechShop".</p>
+                        <button type="button" class="btn btn-primary promo-action-btn" data-product-id="7">Додати в кошик</button>
+                    </div>
+                </div>
+
+                <div class="swiper-pagination"></div>
+                <div class="swiper-button-prev" aria-label="Попередній слайд"></div>
+                <div class="swiper-button-next" aria-label="Наступний слайд"></div>
+            </div>
+        </section>
+
+        <h2 data-aos="fade-up">Наші товари</h2>
+
+        <section class="catalog-toolbar" aria-label="Фільтри каталогу" data-aos="fade-up">
+            <input
+                type="search"
+                id="searchInput"
+                class="toolbar-control"
+                placeholder="Пошук за назвою товару..."
+                maxlength="50"
+                autocomplete="off"
+            >
+
+            <select id="categorySelect" class="toolbar-control" aria-label="Категорія">
+                <option value="all">Усі категорії</option>
+            </select>
+
+            <select id="sortSelect" class="toolbar-control" aria-label="Сортування">
+                <option value="default">За замовчуванням</option>
+                <option value="price_asc">Ціна: від дешевих до дорогих</option>
+                <option value="price_desc">Ціна: від дорогих до дешевих</option>
+                <option value="title_asc">Назва: А → Я</option>
+                <option value="rating_desc">Рейтинг: найкращі спочатку</option>
+            </select>
+
+            <button type="button" id="resetFiltersBtn" class="btn btn-secondary">
+                <i data-lucide="trash-2" class="ui-icon"></i>
+                <span>Скинути</span>
+            </button>
+            <button type="button" id="shareLinkBtn" class="btn btn-secondary">
+                <i data-lucide="share-2" class="ui-icon"></i>
+                <span>Поділитися</span>
+            </button>
+        </section>
+
+        <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
+
+        <div class="loader-container" id="loader">
+            <div class="spinner"></div>
+            <p>Завантаження товарів...</p>
+        </div>
+
+        <div class="products-grid"></div>
+
+        <nav id="pagination" class="pagination" aria-label="Сторінки каталогу"></nav>
+
+        <section class="favorites-zone" id="favoritesZone" data-aos="fade-up">
+            <h2>
+                <i data-lucide="heart" class="ui-icon"></i>
+                <span>Улюблені товари</span>
+            </h2>
+            <p>Перетягніть сюди товари, щоб додати їх в улюблене</p>
+        </section>
+
+        <div class="storage-info" data-aos="fade-up">
+            <h3>Стан сховища</h3>
+            <p>Тема, кошик та улюблені товари зберігаються у localStorage.</p>
+            <p>Чернетка замовлення зберігається у sessionStorage.</p>
+        </div>
+    </main>
+
+    <div class="modal-overlay hidden" id="cartOverlay">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2>Ваш кошик</h2>
+                <button class="close-btn" id="closeCartBtn" type="button" aria-label="Закрити">
+                    <i data-lucide="x" class="ui-icon"></i>
+                </button>
+            </div>
+
+            <div class="cart-items" id="cartItemsContainer">
+                <p>Кошик порожній.</p>
+            </div>
+
+            <div class="modal-footer">
+                <h3>Разом: <span id="cartTotalSum">0.00</span> $</h3>
+
+                <form id="checkoutOrderForm" novalidate>
+                    <div class="form-row">
+                        <label for="clientName">ПІБ покупця:</label>
+                        <input type="text" id="clientName" name="clientName" placeholder="Коваленко Олександр Сергійович" required>
+                        <span class="input-error" id="nameError"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="clientPhone">Номер телефону (+380...):</label>
+                        <input type="tel" id="clientPhone" name="clientPhone" placeholder="+38 (097) 123-45-67" required>
+                        <span class="input-error" id="phoneError"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="clientEmail">Електронна пошта:</label>
+                        <input type="email" id="clientEmail" name="clientEmail" placeholder="olexandr@example.com" required>
+                        <span class="input-error" id="emailError"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="deliveryMethod">Спосіб доставки:</label>
+                        <select id="deliveryMethod" name="deliveryMethod">
+                            <option value="pickup">Самовивіз</option>
+                            <option value="courier">Кур'єрська доставка</option>
+                            <option value="post">Поштове відділення</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="deliveryAddress">Адреса або відділення:</label>
+                        <input type="text" id="deliveryAddress" name="deliveryAddress" placeholder="м. Київ, вул. Хрещатик, 1 або Відділення №5">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="paymentMethod">Спосіб оплати:</label>
+                        <select id="paymentMethod" name="paymentMethod">
+                            <option value="card">Карткою онлайн</option>
+                            <option value="cash">Оплата при отриманні</option>
+                            <option value="invoice">Безготівковий рахунок</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="orderPromo">Промокод (якщо є):</label>
+                        <input type="text" id="orderPromo" name="orderPromo" placeholder="SALE10">
+                    </div>
+
+                    <p id="discountInfo"></p>
+
+                    <div class="dto-preview-box">
+                        <div class="dto-preview-header">
+                            <h4>Прев'ю DTO (snake_case)</h4>
+                            <button type="button" id="copyDtoBtn" class="btn btn-secondary">
+                                <i data-lucide="copy" class="ui-icon"></i>
+                                <span>Копіювати JSON DTO</span>
+                            </button>
+                        </div>
+                        <pre id="dtoPreview" class="dto-preview-code">{}</pre>
+                    </div>
+
+                    <button type="submit" id="btnPlaceOrder" class="btn btn-primary">
+                        <i data-lucide="check-circle" class="ui-icon"></i>
+                        <span>Підтвердити замовлення</span>
+                    </button>
+
+                    <p id="orderMessage"></p>
+                    <pre id="orderResult" class="hidden"></pre>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (document.documentElement.classList.contains("dark-theme")) {
+            document.addEventListener("DOMContentLoaded", function () {
+                document.body.classList.add("dark-theme");
+            });
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+    <script src="assets/scripts/orderService.js"></script>
+    <script src="assets/scripts/uiPlugins.js"></script>
+    <script src="assets/scripts/main.js"></script>
+</body>
+</html>
